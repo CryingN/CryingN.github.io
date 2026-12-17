@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Crypto学习笔记] AES对称加密类题目 - CryingN的个人博客</title>
+<meta name="description" content="一个字节包含8bit位, 故可以将bit位转化为系数多项式进行运算[^crypto], 以下是一个简单例子: 有一说一, 我总感觉这个概念好像在学习p-adic概念的时候看过(这一部分概念将放在ECC的部分进行介绍), 对多项式进行加法运算等效于对各项常数进行模2加法. \begin{matrix} a = 0b011...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[Crypto学习笔记] AES对称加密类题目,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-1"><a href="#前置概念">前置概念</a></li>
+    <li class="toc-level-2"><a href="#aes原理">aes原理</a></li>
+    <li class="toc-level-3"><a href="#加法运算">加法运算</a></li>
+    <li class="toc-level-3"><a href="#乘法运算">乘法运算</a></li>
+    <li class="toc-level-2"><a href="#aes_ctr">aes_ctr</a></li>
+    <li class="toc-level-2"><a href="#aes_ecb">aes_ecb</a></li>
+    <li class="toc-level-1"><a href="#glacierctf2024">glacierctf2024</a></li>
+    <li class="toc-level-2"><a href="#aes_overdrive">aes_overdrive</a></li>
+    <li class="toc-level-3"><a href="#题目">题目</a></li>
+    <li class="toc-level-3"><a href="#题目分析">题目分析</a></li>
+    <li class="toc-level-3"><a href="#EXP">EXP</a></li>
+    <li class="toc-level-1"><a href="#acectf2025">acectf2025</a></li>
+    <li class="toc-level-2"><a href="#super_secure_encryption">super_secure_encryption</a></li>
+    <li class="toc-level-3"><a href="#题目-2">题目</a></li>
+    <li class="toc-level-3"><a href="#分析">分析</a></li>
+    <li class="toc-level-3"><a href="#EXP-2">EXP</a></li>
+    <li class="toc-level-1"><a href="#apoorvctf2025">apoorvctf2025</a></li>
+    <li class="toc-level-2"><a href="#kowareta_cipher">kowareta_cipher</a></li>
+    <li class="toc-level-3"><a href="#题目-3">题目</a></li>
+    <li class="toc-level-3"><a href="#分析-2">分析</a></li>
+    <li class="toc-level-3"><a href="#EXP-3">EXP</a></li>
+    <li class="toc-level-2"><a href="#参考文献">参考文献</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2024-11-23-AES</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="Crypto学习笔记-AES对称加密类题目">[Crypto学习笔记] AES对称加密类题目</h2><h1 id="前置概念">前置概念</h1><h2 id="aes原理">aes原理</h2><p>一个字节包含8bit位, 故可以将bit位转化为系数多项式进行运算[^crypto], 以下是一个简单例子:</p><pre><code>from sage.all import *
+
+a = b'a'
+bin_a = bin(a[0])[2:]
+
+R = PolynomialRing(GF(2), 'x')
+x = R.gen()
+f = 0*x
+for i in range(8):
+    try:
+        f += int(bin_a[::-1][i]) * x**i
+    except:
+        pass
+
+print(bin_a)
+print(f)
+
+# 1100001
+# x^6 + x^5 + 1</code></pre><p>有一说一, 我总感觉这个概念好像在学习p-adic概念的时候看过(这一部分概念将放在ECC的部分进行介绍), </p><h3 id="加法运算">加法运算</h3><p>对多项式进行加法运算等效于对各项常数进行模2加法.</p><div class="math-block">$$\begin{matrix}
+a = 0b01100001 \\
+e = 0b01100101 \\
+a \oplus e = 0b00000100
+\end{matrix}$$</div><p>可以用代码表示:</p><pre><code>&gt;&gt;&gt; bin(b'a'[0])
+'0b1100001'
+&gt;&gt;&gt; bin(b'e'[0])
+'0b1100101'
+&gt;&gt;&gt; b'a'[0]^b'e'[0]
+4
+&gt;&gt;&gt; bin(b'a'[0]^b'e'[0])
+'0b100'</code></pre><h3 id="乘法运算">乘法运算</h3><p>本质上先将多项式进行乘法, 对获取的</p><h2 id="aes_ctr">aes_ctr</h2><p>不同于大部分AES的加密模式, CTR采用了流加密, 好处是对长度没有限制, 能快速对短消息进行加密, 但同时短信息本身的复杂度也导致数据面临了复杂的攻击风险.</p><h2 id="aes_ecb">aes_ecb</h2><p>ECB模式(电子密码本模式)为比较特殊的块加密, 各块之间不存在直接的联系, 每个块独立加密, 当不同块之间的明文一致, 会导致密文一致的情况, 故攻击者存在对加密信息进行操作的可能性, 可通过对数据信息进行拼凑进而通过猜测出密文信息.</p><h1 id="glacierctf2024">glacierctf2024</h1><h2 id="aes_overdrive">aes_overdrive</h2><h3 id="题目">题目</h3><p>本次为远程题目, 主要有两个附件, 其中<strong>challenge.py</strong>文件如下:</p><pre><code>#!/usr/bin/env python3
+import os
+from typing import List
+from Crypto.Util.Padding import pad, unpad
+import aes
+
+NORMAL_ROUNDS = 22
+PREMIUM_ROUNDS = 24
+PREMIUM_USER = b"premium"
+
+def expand_key(key: bytes, rounds: int) -&gt; List[List[int]]:
+    round_keys = [[key[i:i + 4] for i in range(0, len(key), 4)]]
+    while len(round_keys) &lt; rounds + 1:
+        base_key = b"".join(round_keys[-1])
+        round_keys += aes.expand_key(base_key, 10)[1:]
+    round_keys = [b"".join(k) for k in round_keys]
+    round_keys = [aes.bytes2matrix(k) for k in round_keys]
+    return round_keys[:rounds + 1]
+
+def encrypt_block(pt: bytes, key: bytes, rounds: int) -&gt; bytes:
+    if len(pt) != 16 or len(key) != 16:
+        raise ValueError("Invalid input length")
+
+    subkeys = expand_key(key, rounds)
+    assert len(subkeys) == rounds + 1
+
+    block = aes.bytes2matrix(pt)
+    aes.add_round_key(block, subkeys[0])
+
+    for i in range(1, rounds+1):
+        aes.sub_bytes(block)
+        aes.shift_rows(block)
+        aes.mix_columns(block)
+        aes.add_round_key(block, subkeys[i])
+
+    return aes.matrix2bytes(block)
+
+def decrypt_block(ct: bytes, key: bytes, rounds: int) -&gt; bytes:
+    if len(ct) != 16 or len(key) != 16:
+        raise ValueError("Invalid input length")
+
+    subkeys = expand_key(key, rounds)[::-1]
+    assert len(subkeys) == rounds + 1
+
+    block = aes.bytes2matrix(ct)
+
+    for i in range(rounds):
+        aes.add_round_key(block, subkeys[i])
+        aes.inv_mix_columns(block)
+        aes.inv_shift_rows(block)
+        aes.inv_sub_bytes(block)
+
+    aes.add_round_key(block, subkeys[-1])
+
+    return aes.matrix2bytes(block)
+
+def encrypt_msg(pt: str, key: bytes, premium: bool) -&gt; str:
+    pt_bytes = pad(pt.encode(), 16)
+    pt_blocks = [pt_bytes[i:i + 16] for i in range(0, len(pt_bytes), 16)]
+
+    for block in pt_blocks[1:]:
+        if block.startswith(PREMIUM_USER):
+            raise ValueError("Invalid plaintext")
+
+    if len(pt_blocks) &gt; 3:
+        raise ValueError("Message too long")
+
+    rounds = PREMIUM_ROUNDS if premium else NORMAL_ROUNDS
+    ct = b"".join([encrypt_block(block, key, rounds) for block in pt_blocks])
+    return ct.hex()
+
+def decrypt_msg(ct: str, key: bytes, premium: bool) -&gt; str:
+    ct_bytes = bytes.fromhex(ct)
+    ct_blocks = [ct_bytes[i:i + 16] for i in range(0, len(ct_bytes), 16)]
+
+    if len(ct_blocks) &gt; 3:
+        raise ValueError("Ciphertext too long")
+
+    rounds = PREMIUM_ROUNDS if premium else NORMAL_ROUNDS
+    pt = b"".join([decrypt_block(block, key, rounds) for block in ct_blocks])
+    return unpad(pt, 16).decode()
+
+def main():
+    key = os.urandom(16)
+    attempts = 0
+    max_attempts = 3
+
+    while attempts &lt;= max_attempts:
+        option = input(
+            "Enter option (1: Encrypt, 2: Premium Encrypt, 3: Guess Key): ")
+
+        if option == "1":
+            pt = input("Enter plaintext: ")
+            if pt == PREMIUM_USER.decode():
+                print("Not so fast my friend.")
+                return
+            ct = encrypt_msg(pt, key, False)
+            print(f"Ciphertext: {ct}")
+
+        elif option == "2":
+            ct = input("Enter ciphertext: ")
+            try:
+                if decrypt_msg(ct, key, False) != PREMIUM_USER.decode():
+                    print("Sorry, you are not a premium user.")
+                    return
+            except Exception:
+                print("Error")
+                return
+
+            pt = input("Enter plaintext: ")
+            ct = encrypt_msg(pt, key, True)
+            print(f"Ciphertext: {ct}")
+
+        elif option == "3":
+            key_guess = input("Enter key (hex): ")
+            try:
+                key_guess = bytes.fromhex(key_guess)
+                if key_guess == key:
+                    print("Correct key!")
+                    with open('/app/flag.txt', 'r') as flag:
+                        print(f"Flag: {flag.read().strip()}")
+                    return
+                else:
+                    print("Incorrect key.")
+            except ValueError:
+                print("Invalid key format. Please enter a valid hex string.")
+
+        else:
+            print("Invalid option. Please choose 1, 2, or 3.")
+
+        attempts += 1
+
+    print("Maximum attempts reached. See you later!")
+
+if __name__ == "__main__":
+    main()</code></pre><p><strong>aes.py</strong>文件如下:</p><pre><code>#!/usr/bin/env python3
+"""
+This is an exercise in secure symmetric-key encryption, implemented in pure
+Python (no external libraries needed).
+
+Original AES-128 implementation by Bo Zhu (http://about.bozhu.me) at 
+https://atomgit.com/bozhu/AES-Python . PKCS#7 padding, CBC mode, PKBDF2, HMAC,
+byte array and string support added by me at https://atomgit.com/boppreh/aes. 
+Other block modes contributed by @righthandabacus.
+
+Although this is an exercise, the `encrypt` and `decrypt` functions should
+provide reasonable security to encrypted messages.
+"""
+# Taken from: https://atomgit.com/boppreh/aes
+
+s_box = (
+    0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
+    0xCA, 0x82, 0xC9, 0x7D, 0xFA, 0x59, 0x47, 0xF0, 0xAD, 0xD4, 0xA2, 0xAF, 0x9C, 0xA4, 0x72, 0xC0,
+    0xB7, 0xFD, 0x93, 0x26, 0x36, 0x3F, 0xF7, 0xCC, 0x34, 0xA5, 0xE5, 0xF1, 0x71, 0xD8, 0x31, 0x15,
+    0x04, 0xC7, 0x23, 0xC3, 0x18, 0x96, 0x05, 0x9A, 0x07, 0x12, 0x80, 0xE2, 0xEB, 0x27, 0xB2, 0x75,
+    0x09, 0x83, 0x2C, 0x1A, 0x1B, 0x6E, 0x5A, 0xA0, 0x52, 0x3B, 0xD6, 0xB3, 0x29, 0xE3, 0x2F, 0x84,
+    0x53, 0xD1, 0x00, 0xED, 0x20, 0xFC, 0xB1, 0x5B, 0x6A, 0xCB, 0xBE, 0x39, 0x4A, 0x4C, 0x58, 0xCF,
+    0xD0, 0xEF, 0xAA, 0xFB, 0x43, 0x4D, 0x33, 0x85, 0x45, 0xF9, 0x02, 0x7F, 0x50, 0x3C, 0x9F, 0xA8,
+    0x51, 0xA3, 0x40, 0x8F, 0x92, 0x9D, 0x38, 0xF5, 0xBC, 0xB6, 0xDA, 0x21, 0x10, 0xFF, 0xF3, 0xD2,
+    0xCD, 0x0C, 0x13, 0xEC, 0x5F, 0x97, 0x44, 0x17, 0xC4, 0xA7, 0x7E, 0x3D, 0x64, 0x5D, 0x19, 0x73,
+    0x60, 0x81, 0x4F, 0xDC, 0x22, 0x2A, 0x90, 0x88, 0x46, 0xEE, 0xB8, 0x14, 0xDE, 0x5E, 0x0B, 0xDB,
+    0xE0, 0x32, 0x3A, 0x0A, 0x49, 0x06, 0x24, 0x5C, 0xC2, 0xD3, 0xAC, 0x62, 0x91, 0x95, 0xE4, 0x79,
+    0xE7, 0xC8, 0x37, 0x6D, 0x8D, 0xD5, 0x4E, 0xA9, 0x6C, 0x56, 0xF4, 0xEA, 0x65, 0x7A, 0xAE, 0x08,
+    0xBA, 0x78, 0x25, 0x2E, 0x1C, 0xA6, 0xB4, 0xC6, 0xE8, 0xDD, 0x74, 0x1F, 0x4B, 0xBD, 0x8B, 0x8A,
+    0x70, 0x3E, 0xB5, 0x66, 0x48, 0x03, 0xF6, 0x0E, 0x61, 0x35, 0x57, 0xB9, 0x86, 0xC1, 0x1D, 0x9E,
+    0xE1, 0xF8, 0x98, 0x11, 0x69, 0xD9, 0x8E, 0x94, 0x9B, 0x1E, 0x87, 0xE9, 0xCE, 0x55, 0x28, 0xDF,
+    0x8C, 0xA1, 0x89, 0x0D, 0xBF, 0xE6, 0x42, 0x68, 0x41, 0x99, 0x2D, 0x0F, 0xB0, 0x54, 0xBB, 0x16,
+)
+
+inv_s_box = (
+    0x52, 0x09, 0x6A, 0xD5, 0x30, 0x36, 0xA5, 0x38, 0xBF, 0x40, 0xA3, 0x9E, 0x81, 0xF3, 0xD7, 0xFB,
+    0x7C, 0xE3, 0x39, 0x82, 0x9B, 0x2F, 0xFF, 0x87, 0x34, 0x8E, 0x43, 0x44, 0xC4, 0xDE, 0xE9, 0xCB,
+    0x54, 0x7B, 0x94, 0x32, 0xA6, 0xC2, 0x23, 0x3D, 0xEE, 0x4C, 0x95, 0x0B, 0x42, 0xFA, 0xC3, 0x4E,
+    0x08, 0x2E, 0xA1, 0x66, 0x28, 0xD9, 0x24, 0xB2, 0x76, 0x5B, 0xA2, 0x49, 0x6D, 0x8B, 0xD1, 0x25,
+    0x72, 0xF8, 0xF6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xD4, 0xA4, 0x5C, 0xCC, 0x5D, 0x65, 0xB6, 0x92,
+    0x6C, 0x70, 0x48, 0x50, 0xFD, 0xED, 0xB9, 0xDA, 0x5E, 0x15, 0x46, 0x57, 0xA7, 0x8D, 0x9D, 0x84,
+    0x90, 0xD8, 0xAB, 0x00, 0x8C, 0xBC, 0xD3, 0x0A, 0xF7, 0xE4, 0x58, 0x05, 0xB8, 0xB3, 0x45, 0x06,
+    0xD0, 0x2C, 0x1E, 0x8F, 0xCA, 0x3F, 0x0F, 0x02, 0xC1, 0xAF, 0xBD, 0x03, 0x01, 0x13, 0x8A, 0x6B,
+    0x3A, 0x91, 0x11, 0x41, 0x4F, 0x67, 0xDC, 0xEA, 0x97, 0xF2, 0xCF, 0xCE, 0xF0, 0xB4, 0xE6, 0x73,
+    0x96, 0xAC, 0x74, 0x22, 0xE7, 0xAD, 0x35, 0x85, 0xE2, 0xF9, 0x37, 0xE8, 0x1C, 0x75, 0xDF, 0x6E,
+    0x47, 0xF1, 0x1A, 0x71, 0x1D, 0x29, 0xC5, 0x89, 0x6F, 0xB7, 0x62, 0x0E, 0xAA, 0x18, 0xBE, 0x1B,
+    0xFC, 0x56, 0x3E, 0x4B, 0xC6, 0xD2, 0x79, 0x20, 0x9A, 0xDB, 0xC0, 0xFE, 0x78, 0xCD, 0x5A, 0xF4,
+    0x1F, 0xDD, 0xA8, 0x33, 0x88, 0x07, 0xC7, 0x31, 0xB1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xEC, 0x5F,
+    0x60, 0x51, 0x7F, 0xA9, 0x19, 0xB5, 0x4A, 0x0D, 0x2D, 0xE5, 0x7A, 0x9F, 0x93, 0xC9, 0x9C, 0xEF,
+    0xA0, 0xE0, 0x3B, 0x4D, 0xAE, 0x2A, 0xF5, 0xB0, 0xC8, 0xEB, 0xBB, 0x3C, 0x83, 0x53, 0x99, 0x61,
+    0x17, 0x2B, 0x04, 0x7E, 0xBA, 0x77, 0xD6, 0x26, 0xE1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0C, 0x7D,
+)
+
+def sub_bytes(s):
+    for i in range(4):
+        for j in range(4):
+            s[i][j] = s_box[s[i][j]]
+
+def inv_sub_bytes(s):
+    for i in range(4):
+        for j in range(4):
+            s[i][j] = inv_s_box[s[i][j]]
+
+def shift_rows(s):
+    s[0][1], s[1][1], s[2][1], s[3][1] = s[1][1], s[2][1], s[3][1], s[0][1]
+    s[0][2], s[1][2], s[2][2], s[3][2] = s[2][2], s[3][2], s[0][2], s[1][2]
+    s[0][3], s[1][3], s[2][3], s[3][3] = s[3][3], s[0][3], s[1][3], s[2][3]
+
+def inv_shift_rows(s):
+    s[0][1], s[1][1], s[2][1], s[3][1] = s[3][1], s[0][1], s[1][1], s[2][1]
+    s[0][2], s[1][2], s[2][2], s[3][2] = s[2][2], s[3][2], s[0][2], s[1][2]
+    s[0][3], s[1][3], s[2][3], s[3][3] = s[1][3], s[2][3], s[3][3], s[0][3]
+
+def add_round_key(s, k):
+    for i in range(4):
+        for j in range(4):
+            s[i][j] ^= k[i][j]
+
+# learned from https://web.archive.org/web/20100626212235/http://cs.ucsb.edu/~koc/cs178/projects/JT/aes.c
+xtime = lambda a: (((a &lt;&lt; 1) ^ 0x1B) &amp; 0xFF) if (a &amp; 0x80) else (a &lt;&lt; 1)
+
+def mix_single_column(a):
+    # see Sec 4.1.2 in The Design of Rijndael
+    t = a[0] ^ a[1] ^ a[2] ^ a[3]
+    u = a[0]
+    a[0] ^= t ^ xtime(a[0] ^ a[1])
+    a[1] ^= t ^ xtime(a[1] ^ a[2])
+    a[2] ^= t ^ xtime(a[2] ^ a[3])
+    a[3] ^= t ^ xtime(a[3] ^ u)
+
+def mix_columns(s):
+    for i in range(4):
+        mix_single_column(s[i])
+
+def inv_mix_columns(s):
+    # see Sec 4.1.3 in The Design of Rijndael
+    for i in range(4):
+        u = xtime(xtime(s[i][0] ^ s[i][2]))
+        v = xtime(xtime(s[i][1] ^ s[i][3]))
+        s[i][0] ^= u
+        s[i][1] ^= v
+        s[i][2] ^= u
+        s[i][3] ^= v
+
+    mix_columns(s)
+
+r_con = (
+    0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40,
+    0x80, 0x1B, 0x36, 0x6C, 0xD8, 0xAB, 0x4D, 0x9A,
+    0x2F, 0x5E, 0xBC, 0x63, 0xC6, 0x97, 0x35, 0x6A,
+    0xD4, 0xB3, 0x7D, 0xFA, 0xEF, 0xC5, 0x91, 0x39,
+)
+
+def bytes2matrix(text):
+    """ Converts a 16-byte array into a 4x4 matrix.  """
+    return [list(text[i:i+4]) for i in range(0, len(text), 4)]
+
+def matrix2bytes(matrix):
+    """ Converts a 4x4 matrix into a 16-byte array.  """
+    return bytes(sum(matrix, []))
+
+def xor_bytes(a, b):
+    """ Returns a new byte array with the elements xor'ed. """
+    return bytes(i^j for i, j in zip(a, b))
+
+def pad(plaintext):
+    """
+    Pads the given plaintext with PKCS#7 padding to a multiple of 16 bytes.
+    Note that if the plaintext size is a multiple of 16,
+    a whole block will be added.
+    """
+    padding_len = 16 - (len(plaintext) % 16)
+    padding = bytes([padding_len] * padding_len)
+    return plaintext + padding
+
+def unpad(plaintext):
+    """
+    Removes a PKCS#7 padding, returning the unpadded text and ensuring the
+    padding was correct.
+    """
+    padding_len = plaintext[-1]
+    assert padding_len &gt; 0
+    message, padding = plaintext[:-padding_len], plaintext[-padding_len:]
+    assert all(p == padding_len for p in padding)
+    return message
+
+def expand_key(master_key, rounds):
+    """
+    Expands and returns a list of key matrices for the given master_key.
+    """
+    # Initialize round keys with raw key material.
+    key_columns = bytes2matrix(master_key)
+    iteration_size = len(master_key) // 4
+
+    i = 1
+    while len(key_columns) &lt; (rounds + 1) * 4:
+        # Copy previous word.
+        word = list(key_columns[-1])
+
+        # Perform schedule_core once every "row".
+        if len(key_columns) % iteration_size == 0:
+            # Circular shift.
+            word.append(word.pop(0))
+            # Map to S-BOX.
+            word = [s_box[b] for b in word]
+            # XOR with first byte of R-CON, since the others bytes of R-CON are 0.
+            word[0] ^= r_con[i]
+            i += 1
+        elif len(master_key) == 32 and len(key_columns) % iteration_size == 4:
+            # Run word through S-box in the fourth iteration when using a
+            # 256-bit key.
+            word = [s_box[b] for b in word]
+
+        # XOR with equivalent word from previous iteration.
+        word = xor_bytes(word, key_columns[-iteration_size])
+        key_columns.append(word)
+
+    # Group key words in 4x4 byte matrices.
+    return [key_columns[4*i : 4*(i+1)] for i in range(len(key_columns) // 4)]</code></pre><h3 id="题目分析">题目分析</h3><p>这是我第一次做AES, 所以会过得详细一些. <strong>challenge.py</strong>部分主要为一套加密解密和获取flag功能的前端模块, 在<code>main()</code>函数中我们可以获取4次机会加密, 高级加密, 猜测key:</p><pre><code>    key = os.urandom(16)
+    attempts = 0
+    max_attempts = 3
+
+    while attempts &lt;= max_attempts:
+        option = input(
+            "Enter option (1: Encrypt, 2: Premium Encrypt, 3: Guess Key): ")</code></pre><p>实际上最后需要留一次用于猜key, 故总共只有3次机会去加密以破解key, 最简单的方法便是使用相关的明文分别进行加密和高级加密, 可以得到两轮加密的差值, 接下来就是尝试凑出两个相关加密:</p><pre><code>def encrypt_msg(pt: str, key: bytes, premium: bool) -&gt; str:
+    pt_bytes = pad(pt.encode(), 16)
+    pt_blocks = [pt_bytes[i:i + 16] for i in range(0, len(pt_bytes), 16)]
+
+    for block in pt_blocks[1:]:
+        if block.startswith(PREMIUM_USER):
+            raise ValueError("Invalid plaintext")
+
+    if len(pt_blocks) &gt; 3:
+        raise ValueError("Message too long")
+
+    rounds = PREMIUM_ROUNDS if premium else NORMAL_ROUNDS
+    ct = b"".join([encrypt_block(block, key, rounds) for block in pt_blocks])
+    return ct.hex()</code></pre><p>定位到这个函数可以找到关联性, 传入参数<code>premium</code>会影响轮次, 其中有两个限制(这里本来应该是找到函数场景后返回来看的, 但是考虑到编写方式, 现在一起分析一下):</p><p>1. 每个块以<code>PREMIUM_USER</code>开始</p><p>2. 块小于等于3</p><div class="math-block">$$Enc22_{k} (\text{b'premium\\t\\t\\t\\t\\t\\t\\t\\t'}) = t$$</div><h3 id="EXP">EXP </h3><h1 id="acectf2025">acectf2025</h1><h2 id="super_secure_encryption">super_secure_encryption</h2><h3 id="题目-2">题目</h3><pre><code>from Crypto.Cipher import AES
+from Crypto.Util import Counter
+import os
+
+k = os.urandom(16) # Is it too short?
+
+def encrypt(plaintext):
+    cipher = AES.new(k, AES.MODE_CTR, counter=Counter.new(128)) # I was told, CTR can't be broken!
+    ciphertext = cipher.encrypt(plaintext)
+    return ciphertext.hex()
+
+msg = b'This is just a test message and can totally be ignored.' # Just checking functionality
+encrypted_msg = encrypt(msg)
+
+with open('flag.txt', 'r') as f:
+    flag = f.readline().strip().encode()
+
+encrypted_flag = encrypt(flag)
+
+with open('msg.txt', 'w+') as o:
+    o.write(f"{encrypted_msg}\n")
+    o.write(f"{encrypted_flag}")</code></pre><p>其中<strong>msg.txt</strong>文件:</p><pre><code>d71f4a2fd1f9362c21ad33c7735251d0a671185a1b90ecba27713d350611eb8179ec67ca7052aa8bad60466b83041e6c02dbfee738c2a3
+c234661fa5d63e627bef28823d052e95f65d59491580edfa1927364a5017be9445fa39986859a3</code></pre><h3 id="分析">分析</h3><p>采用了<a href="#aes_ctr">CTR</a>模式, 且没有初始的iv向量, 已知本次AES是直接调用函数经过了两次加密, 不存在使用不当的情况, 那就可以直接从AES本身进行分析. 流加密本身是从字符上进行进行加密, 故有以下结论:</p><div class="math-block">$$AES\_CTR(mess_1 \oplus mess_2) = AES\_CTR(mess_1) \oplus AES\_CTR(mess_2)$$</div><p>当前已知其中一段明文与密文, 可以直接使用密文与flag的密文进行亦或, 后还原出flag.</p><h3 id="EXP-2">EXP</h3><pre><code>with open('msg.txt', 'r') as f:
+    encrypted_msg_hex = f.readline().strip()
+    encrypted_flag_hex = f.readline().strip()
+
+encrypted_msg = bytes.fromhex(encrypted_msg_hex)
+encrypted_flag = bytes.fromhex(encrypted_flag_hex)
+
+msg = b'This is just a test message and can totally be ignored.'
+xor_result = bytes([a ^ b for a, b in zip(encrypted_msg, encrypted_flag)])
+
+flag = bytes([m ^ x for m, x in zip(msg, xor_result)])
+print(flag.decode().split('\x00')[0])
+# ACECTF{n07h1n6_15_53cur3_1n_7h15_w0rld}</code></pre><h1 id="apoorvctf2025">apoorvctf2025</h1><h2 id="kowareta_cipher">kowareta_cipher</h2><h3 id="题目-3">题目</h3><pre><code>import sys
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad
+from random import randbytes
+
+def main():
+    key = randbytes(16)
+    cipher = AES.new(key, AES.MODE_ECB)
+    flag = b'apoorvctf{fake_flag}'
+    print("Welcome to the ECB Oracle challenge!")
+    print("Enter your input in hex format.")
+
+    try:
+        while True:
+            print("Enter your input: ", end="", flush=True)
+            userinput = sys.stdin.readline().strip()
+
+            if not userinput:
+                break
+
+            try:
+                userinput = bytes.fromhex(userinput)
+                print(userinput)
+                ciphertext = cipher.encrypt(pad(userinput + flag + userinput, 16))
+                print("Ciphertext:", ciphertext.hex())
+
+            except Exception as e:
+                print(f"Error: {str(e)}")
+
+    except KeyboardInterrupt:
+        print("Server shutting down.")
+
+if __name__ == "__main__":
+    main()</code></pre><h3 id="分析-2">分析</h3><p>采用了<a href="#aes_ecb">ECB</a>模式, 并且存在拼接的特性, 由于每块的长度只有16, flag远大于单块的长度, 分析源码可以发现用户有充足控制加密信息的权限:</p><div class="math-block">$$AES\_ECB(mess) = AES\_ECB(userinput + flag + userinput)$$</div><p>可以先找到flag的长度, 然后再构造出不同块, 通过对flag的每个字节爆破还原出flag.</p><h3 id="EXP-3">EXP</h3><p>使用了<a href="https://atomgit.com/CryingN/EXP">EXP</a>库调用pwntools完成爆破:</p><pre><code>import string
+from EXP import *
+
+io('Chall.py', 'chals1.apoorvctf.xyz:4001')
+#io('Chall.py', '127.0.0.1:12345')
+flag_string = '_{}' + string.ascii_letters + string.digits
+old_word = b''
+new_word = b''
+
+print(rl())
+print(rl())
+
+# len(flag) == 32
+def find_word():
+    n = 32
+    for i in range(16):
+        a = (b'}'*(n-i)).hex().encode()
+        print(r())
+        s(a)
+        #print(rl())
+        data = rl().split(b' ')[1]
+        if data[:(16*2)] == data[(16*2*3):(16*2*4)]:
+            return (16*3-1)-i
+    return None
+
+def a_word():
+    time = 15 - len(old_word)
+    for i in flag_string:
+        print(f'test {i}')
+        a = (b'\x00' * time + old_word + i.encode() + b'\00' * time).hex().encode()
+        print(r())
+        s(a)
+        #print(rl())
+        data = rl().split(b' ')[1]
+        if data[:(16*2)] == data[(16*2):(16*2*2)]:
+            return i.encode()
+    return b'-'
+
+def b_word():
+    time = 17 + len(new_word)
+    for i in flag_string:
+        print(f'test {i}')
+        a = (((i.encode() + new_word)*17)[:time]).hex().encode()
+        print(r())
+        s(a)
+        #print(rl())
+        data = rl().split(b' ')[1]
+        if data[:(16*2)] == data[(16*2*3):(16*2*4)]:
+            return i.encode()
+    return b'-'
+
+len_flag = find_word()
+print(len_flag)
+
+for _ in range(16):
+    old_word += a_word()
+
+for _ in range(16):
+    new_word = b_word() + new_word
+
+flag_word = old_word + new_word
+print(flag_word)
+
+# apoorvctf{3cb_345y_crypt0_br34k}</code></pre><h2 id="参考文献">参考文献</h2><p>[^crypto]: 李子臣.密码学——基础理论与应用[M].北京.电子工业出版社.2019.09.</p><p>2. https://mcsch.dev/posts/glacierctf-2024/</p>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

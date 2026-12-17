@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Crypto学习笔记] Schmidt-Samona密码系统 - CryingN的个人博客</title>
+<meta name="description" content="Schmidt-Samoa密码系统，类似rabin加密(这个以后再说)，其安全性基于整数的因式分解, 以下是Schmidt-Samoa密码系统的一些基本特征CTFer菜菜.GUET-CTF2019[EB/OL]CSDN.2021-02-21.: 相比rsa, Schmidt-Samoa提供了较为特殊的解密方式, 以上函...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[Crypto学习笔记] Schmidt-Samona密码系统,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-1"><a href="#前置概念">前置概念</a></li>
+    <li class="toc-level-2"><a href="#schmidt-samona">schmidt-samona</a></li>
+    <li class="toc-level-1"><a href="#国城杯2024">国城杯2024</a></li>
+    <li class="toc-level-2"><a href="#babyrsa">babyrsa</a></li>
+    <li class="toc-level-3"><a href="#题目">题目</a></li>
+    <li class="toc-level-3"><a href="#解析">解析</a></li>
+    <li class="toc-level-3"><a href="#EXP">EXP</a></li>
+    <li class="toc-level-2"><a href="#post-references">参考文献</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2024-12-07-Schmidt-Samona</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="Crypto学习笔记-Schmidt-Samona密码系统">[Crypto学习笔记] Schmidt-Samona密码系统</h2><h1 id="前置概念">前置概念</h1><h2 id="schmidt-samona">schmidt-samona</h2><p>Schmidt-Samoa密码系统，类似rabin加密(这个以后再说)，其安全性基于整数的因式分解, 以下是Schmidt-Samoa密码系统的一些基本特征<sup class="cite-ref"><a href="#ref-1">[1]</a></sup>:</p><pre><code>def generkey(k):
+	p, q = getPrime(k), getPrime(k)
+	n = p * p * q
+    e = n
+	phin = (p-1)*(q-1) / gcd(p-1, q-1)
+	d = pow(e, -1, phin)
+	return e, d, n
+
+def encrypt(message, e):
+    return pow(message, e, n)
+
+def decrypt(message, d, e):
+    return gcd(pow(2, d*e, e)-2, N)</code></pre><p>相比rsa, Schmidt-Samoa提供了较为特殊的解密方式, 以上函数可以作为参考.</p><h1 id="国城杯2024">国城杯2024</h1><h2 id="babyrsa">babyrsa</h2><h3 id="题目">题目</h3><pre><code>from secret import flag
+from Crypto.Util.number import*
+from gmpy2 import*
+
+flag = b'D0g3xGC{****************}'
+
+def gen_key(p, q):
+    public_key = p*p*q
+    e = public_key
+    n = p*q
+    phi_n = (p-1)*(q-1)
+    private_key = inverse(e,phi_n)
+    return public_key,private_key,e
+
+p = getPrime(512)
+q = getPrime(512)
+
+N,d,e = gen_key(p,q)
+
+c = gmpy2.powmod(bytes_to_long(flag),e,N)
+
+print(N)
+print(d)
+print(c)
+
+'''
+n = 539403894871945779827202174061302970341082455928364137444962844359039924160163196863639732747261316352083923762760392277536591121706270680734175544093484423564223679628430671167864783270170316881238613070741410367403388936640139281272357761773388084534717028640788227350254140821128908338938211038299089224967666902522698905762169859839320277939509727532793553875254243396522340305880944219886874086251872580220405893975158782585205038779055706441633392356197489
+d = 58169755386408729394668831947856757060407423126014928705447058468355548861569452522734305188388017764321018770435192767746145932739423507387500606563617116764196418533748380893094448060562081543927295828007016873588530479985728135015510171217414380395169021607415979109815455365309760152218352878885075237009
+c = 82363935080688828403687816407414245190197520763274791336321809938555352729292372511750720874636733170318783864904860402219217916275532026726988967173244517058861515301795651235356589935260088896862597321759820481288634232602161279508285376396160040216717452399727353343286840178630019331762024227868572613111538565515895048015318352044475799556833174329418774012639769680007774968870455333386419199820213165698948819857171366903857477182306178673924861370469175
+'''</code></pre><h3 id="解析">解析</h3><p>第一次学习到Schmidt-Samona密码系统, 类似rabin加密, 直接参考<a href="#schmidt-samona">schmidt-samona</a>解密原理可以构造EXP:</p><h3 id="EXP">EXP</h3><p>EXP库采用个人自用<a href="https://gitee.com/cryingn/exp">EXP</a>库.</p><pre><code>from EXP import *
+
+n = 539403894871945779827202174061302970341082455928364137444962844359039924160163196863639732747261316352083923762760392277536591121706270680734175544093484423564223679628430671167864783270170316881238613070741410367403388936640139281272357761773388084534717028640788227350254140821128908338938211038299089224967666902522698905762169859839320277939509727532793553875254243396522340305880944219886874086251872580220405893975158782585205038779055706441633392356197489
+d = 58169755386408729394668831947856757060407423126014928705447058468355548861569452522734305188388017764321018770435192767746145932739423507387500606563617116764196418533748380893094448060562081543927295828007016873588530479985728135015510171217414380395169021607415979109815455365309760152218352878885075237009
+c = 82363935080688828403687816407414245190197520763274791336321809938555352729292372511750720874636733170318783864904860402219217916275532026726988967173244517058861515301795651235356589935260088896862597321759820481288634232602161279508285376396160040216717452399727353343286840178630019331762024227868572613111538565515895048015318352044475799556833174329418774012639769680007774968870455333386419199820213165698948819857171366903857477182306178673924861370469175
+
+pq = gcd(pow(2, d * n, n)-2, n)
+m = pow(c,d,pq)
+print(l2b(m))
+
+# b'D0g3xGC{W1sh_Y0u_Go0d_L@ucK-111}'</code></pre><section class="post-references"><h2 class="references-title" id="post-references">参考文献</h2><p class="reference-item" id="ref-1">[1] <a href="https://blog.csdn.net/MikeCoke/article/details/113915715" target="_blank" rel="noopener">CTFer菜菜.GUET-CTF2019[EB/OL]CSDN.2021-02-21.</a></p></section>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

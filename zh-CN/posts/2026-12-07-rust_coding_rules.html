@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[标准意见] Rust相关行业标准个人提交意见 - CryingN的个人博客</title>
+<meta name="description" content="近日，电子行业标准《信息技术 程序设计语言 Rust 编码规则》（报批稿，SJ/T XXXXX—XXXX）进入意见公示阶段。通读全文后，我的核心判断非常明确：该报批稿在当前阶段建议暂缓报批。 就个人而言并非否认 Rust 语言在基础软件与系统安全领域制定行业标准的必要性，而是因为这份报批稿混淆了“行业标准”与“入门教程...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[标准意见] Rust相关行业标准个人提交意见,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-2"><a href="#一规范性引用文件">一、规范性引用文件</a></li>
+    <li class="toc-level-2"><a href="#二参考文献的严肃性清理">二、参考文献的严肃性清理</a></li>
+    <li class="toc-level-2"><a href="#三标准与正例一致性冲突">三、标准与正例一致性冲突</a></li>
+    <li class="toc-level-2"><a href="#四应宜可的混用">四、“应/宜/可”的混用</a></li>
+    <li class="toc-level-2"><a href="#五注释条款的逻辑拆分与修正">五、注释条款的逻辑拆分与修正</a></li>
+    <li class="toc-level-2"><a href="#六正反例缺乏工程代表性">六、正反例缺乏工程代表性</a></li>
+    <li class="toc-level-2"><a href="#七规则表述越界">七、规则表述越界</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2026-12-07-rust_coding_rules</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="标准意见-Rust相关行业标准个人提交意见">[标准意见] Rust相关行业标准个人提交意见</h2><p>近日，电子行业标准《信息技术 程序设计语言 Rust 编码规则》（报批稿，SJ/T XXXXX—XXXX）进入意见公示阶段。通读全文后，我的核心判断非常明确：该报批稿在当前阶段建议暂缓报批。</p><p>就个人而言并非否认 Rust 语言在基础软件与系统安全领域制定行业标准的必要性，而是因为这份报批稿混淆了“行业标准”与“入门教程”的边界。标准是用来给甲方做交付验收的依据，而不是用来教乙方写代码的教材，没有人会捧着一本国标或行标学习一门编程语言；同样在软件交付场景中，也不应当要求甲方验收人员先彻底掌握 Rust 的所有权转移、生命周期推导、<code>unsafe</code> 契约以及底层内存模型，才能对照条款判断一段代码是否合规。</p><p>从整体结构来看，报批稿在三个宏观层面上存在难以通过微调解决的问题。其一，正文篇幅被大量冗长的示例代码和语义推演过度挤占，其二，标准缺乏对语言演进周期的考量，其三，目次中完全缺失“符合性”专章及符合性矩阵等资料性附录，未明确强制性与推荐性条款的判定原则、检查方式与偏离审批机制，导致实际验收时无章可循。</p><p>基于上述问题，最稳妥的路径是暂缓报批，按“可判定、稳定兼容、服务验收”的原则重构体例：将正文压缩为短小精悍的“应/不应/宜”判定条款，把原理解释与长篇示例下沉至资料性附录，并补齐符合性设计。当然，如果编制组决定在现有框架基础上推进修订，下面针对报批稿中存在的具体条款与细节问题，逐一给出修改建议与可行的调整方案。</p><h2 id="一规范性引用文件">一、规范性引用文件</h2><p>报批稿第 2 章“规范性引用文件”目前为空。虽然引言中明确写明本文件与《信息技术 程序设计语言 Rust 项目构建指南》为配套标准，但正文与该配套标准之间没有任何规范性指向。在缺乏上位依据和配套衔接的情况下，正文中凭空出现的相关格式化配置容易让人困惑。</p><p><strong>修改策略：</strong></p><p>第 2 章“规范性引用文件”中直接列入配套标准《信息技术 程序设计语言 Rust 项目构建指南》（SJ/T XXXXX—XXXX），建立两项标准之间的正式引用关系。</p><p>《信息技术 程序设计语言 Rust 项目构建指南》在 Rust 构建章节中需要相应补充 <code>rustfmt.toml</code> 的相关说明，明确配置文件的存放位置、推荐配置项等相关说明。</p><h2 id="二参考文献的严肃性清理">二、参考文献的严肃性清理</h2><p>参考文献充斥大量 <code>github.io</code>、<code>atomgit.com</code> 等开源社区文档、个人博客或动态网页链接。作为一项由工信部归口发布的中华人民共和国电子行业标准，采用此类第三方链接作为参考文献非常不规范。</p><p><strong>修改策略：</strong></p><p>全面清理参考文献部分内容。</p><h2 id="三标准与正例一致性冲突">三、标准与正例一致性冲突</h2><p>报批稿第 5 章“约定”明确写道：“其中正例展示符合规则要求、提供了正确的编码方法。” 然而，如果严格按照后文规则来审查前文的正例，就会发现明显的自相矛盾。最典型的例子是规则 8.3.2 要求“定义数值型变量时应显式声明数据类型”，而规则 6.4 的第一条正例中就出现了 <code>let x = X;</code> 这类依赖类型推导的写法。类似前后规则互不兼容的示例在上下文中较为常见。</p><p><strong>修改策略：</strong></p><p>因内容过长不一一展示，推荐两条可行策略。</p><ul>
+<li>重新组织编写人员对全文所有正例交叉核对，确保每一段正例代码同时满足文档中所有“应”和“不应”条款的要求；</li>
+<li>如果认为全量满足所有规则会让局部示例过于臃肿、干扰阅读焦点，应该修改第 5 章“约定”的措辞，将“其中正例展示符合规则要求”补充限定为“其中正例仅展示符合当前对应规则要求的代码写法”。</li>
+</ul><h2 id="四应宜可的混用">四、“应/宜/可”的混用</h2><p>在标准化文件起草规则中，“应”（强制性要求）、“宜”（推荐性要求）和“可”（允许性选项）具有不可混淆的法律与验收边界。报批稿规则 6.1 规定：“标识符命名应清晰明了、易于理解、具有明确的语义指称，并符合：</p><pre><code>a) 使用领域内通用的单词缩写；
+b) 使用符合英文语法的英文单词；
+c) 布尔型函数或变量使用肯定形式。</code></pre><p>这一条款，强制要求“使用英文单词”等条款，如果严格执行该条款，项目中出现汉语拼音缩写、领域黑话或非标准英文拼写，在验收时都会被判定为“不符合强制性要求”，显然脱离了实际开发工程。</p><p><strong>修改策略：</strong></p><p>建议将规则 6.1 整体降级为推荐性条款，把主干中的“应”修改为“宜”；或者保留总体的清晰性要求，将后半句的“并符合：”修改为“宜符合：”。</p><h2 id="五注释条款的逻辑拆分与修正">五、注释条款的逻辑拆分与修正</h2><p>规则 7.2 在代码中应进行必要的注释 提出了五项要求，但内部条目划分混乱, 其中:</p><pre><code>c) 在同一个项目中使用同一种语言进行注释
+d) 同一个项目及同一种语言成分的注释风格保持一致</code></pre><p>是完全不同的约束，混并列在一起难以进行合规性评判。此外</p><pre><code>b) 修改代码时同步修改注释</code></pre><p>逻辑上流于表面。</p><p><strong>修改策略：</strong></p><ul>
+<li>直接删除7.2的<code>c)</code>、<code>d)</code>两项, 或除注释需求外另行规定注释内容的标准；</li>
+<li>将 b) 的表述修正为“修改代码时，应保障注释内容与代码实际功能保持一致”。</li>
+</ul><h2 id="六正反例缺乏工程代表性">六、正反例缺乏工程代表性</h2><p>规则 8.2 规定：“条件表达式宜直接使用布尔变量判断。” 但其给出的反例却是 <code>if x == true</code>、<code>if y == false</code> 这类在真实生产代码中几乎没有人会写出来的极端写法，说明文字还将问题归结为“使用比较运算符将布尔变量与布尔常量进行比较，使得条件表达式过于复杂”。这种反例不仅没有说服力，反而容易造成理解偏差。</p><p><strong>修改策略：</strong></p><p>建议更换更具工程代表性的正反例。例如：</p><pre><code>fn main() {
+    let (x, y) = (true, false);
+    if x == y {
+        println!("{}", x);
+    }
+    if x != y {
+        println!("y:{}", y);
+    }
+}</code></pre><h2 id="七规则表述越界">七、规则表述越界</h2><p>规则 8.6 中，反例说明中描述为“但内存访问效率不佳”，评价越界，行业标准关注的是安全性、可靠性与代码合规性，并非去替编译器评判某种写法运行效率与性能，制度不应该随语言效率更新而更新。</p><p><strong>修改策略：</strong></p><p>删去“内存访问效率不佳”等性能评价表述。</p>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

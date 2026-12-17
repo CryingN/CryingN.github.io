@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[electron] 魔改一个适合自己的Marktext - CryingN的个人博客</title>
+<meta name="description" content="与题主面临了差不多的困境, 搜索了一下刚好找到文章, 于是也学着修改并记录一下. 首先是解包, 看起来似乎是一个electron程序, chromium加一(悲): 这里的npx实际来自于nodejs的npm管理包, 但是我在archwiki上反应过archwsl1不兼容的问题CryingN.wsl1安装nodejs无...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[electron] 魔改一个适合自己的Marktext,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-1"><a href="#自定义marktext">自定义marktext</a></li>
+    <li class="toc-level-2"><a href="#修改主题">修改主题</a></li>
+    <li class="toc-level-2"><a href="#居中">居中</a></li>
+    <li class="toc-level-2"><a href="#导出文件配置">导出文件配置</a></li>
+    <li class="toc-level-2"><a href="#post-references">参考文献</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2025-03-06-marktext</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="electron-魔改一个适合自己的Marktext">[electron] 魔改一个适合自己的Marktext</h2><h1 id="自定义marktext">自定义marktext</h1><p>与题主面临了差不多的困境, 搜索了一下刚好找到文章, 于是也学着修改并记录一下. 首先是解包, 看起来似乎是一个electron程序, chromium加一(悲):</p><pre><code>cd resources
+# 解包asar文件
+npx asar extract app.asar app
+# 打包asar文件
+npx asar pack app app.asar</code></pre><p>这里的npx实际来自于nodejs的npm管理包, 但是我在archwiki上反应过archwsl1不兼容的问题<sup class="cite-ref"><a href="#ref-2">[2]</a></sup>, 虽然明确是二进制文件<code>/usr/sbin/node</code>存在问题, 但目前没能力解决, 当前使用的替代方案是直接在官网<a href="https://nodejs.cn/download/">下载</a>, 官网的包是直接包含npx的<sup class="cite-ref"><a href="#ref-3">[3]</a></sup>.</p><h2 id="修改主题">修改主题</h2><p>这里在学习时先照着改了一下功能, 直接找到<code>./app/dist/electron/main.js</code>文件, 其中有函数<code>function Bt(e)</code>, 测试了一下, 主题是有上限的(会出bug), 只能直接修改掉其他主题(这里是把one dark主题改掉了, 感觉属于很没什么用的主题):</p><pre><code>function Bt(e) {
+  const { theme: t } = e.getAll();
+  return {
+    label: "&amp;Theme",
+    id: "themeMenu",
+    submenu: [
+      //...
+      {
+        label: "Sakana Light",
+        type: "radio",
+        id: "graphite",
+        checked: "graphite" === t,
+        click(e, t) {
+          Oe("graphite");
+        },
+      },
+    ],
+  };
+}</code></pre><p>找到<code>./app/dist/electron/renderer.js</code>如下形式的文件:</p><pre><code>46024: (e, t, i) =&gt; {
+        "use strict";
+        i.r(t), i.d(t, { default: () =&gt; s });
+        var n = i(87537),
+          o = i.n(n),
+          r = i(23645),
+          a = i.n(r)()(o());
+        a.push([
+          e.id,
+          ":root {...", // 这里是对应的主题css信息, 虽然是一条长串, 不过可以通过一些特殊手法解决.
+          "",
+          {
+            version: 3,
+            sources: [
+              "webpack://./src/renderer/assets/themes/one-dark.theme.css",
+            ],
+            names: [],
+            mappings:
+              "AAAA;EACE,SAAS...",
+            sourceRoot: "",
+          },
+        ]);
+        const s = a;
+      },</code></pre><p>这里直接复制到新的css的信息到新的文件(比如<strong>theme.css</strong>), 因为存在格式化字符, 可以使用python完成格式化:</p><pre><code>Reverse = True#False
+
+with open("theme.css", "r") as f:
+    data = f.readlines()
+if Reverse:
+    new_data = data[0].replace('\\r','\r').replace('\\n', '\n')
+else:
+    new_data = ''
+    for i in data:
+        new_data += i[:-1].replace('\r', '\\r')
+        new_data += '\\n'
+    new_data = new_data
+
+with open("theme.css", "w") as f:
+    f.write(new_data)</code></pre><p>将python文件保存在<strong>theme.css</strong>相同路径, 并通过修改Reverse为<code>True</code>和<code>False</code>实现还原文件格式.</p><h2 id="居中">居中</h2><p>我挺喜欢的居中来着, <code>UIysses</code>的标题居中其实做得挺好, 不过做的是只要属于标题一律居中, 我期望的是大标题居中, 小标题依然左对齐, 于是在编辑过程中可以添加上:</p><pre><code>  /* --- Font type ------------------------------------------------ */
+  h1, h2, h3 {
+    text-align: center;
+  }</code></pre><h2 id="导出文件配置">导出文件配置</h2><p>稍微改完主题以后稍微往上翻一下, 同样是<code>./app/dist/electron/renderer.js</code>中也存在导出配置的编辑内容, 我认为默认改为自己编写的导出的内容, 可以先定义到<code>if ("academic" === d)</code>位置, 重写成以下逻辑:</p><pre><code>if ("academic" === d) {
+  const { userDataPath: e } = global.marktext.paths,
+    t = ne().join(e, "themes/export", d);
+  if ((0, Bt.zE)(t))
+    try {
+      h += We().readFileSync(t, "utf8");
+    } catch (e) {}
+}
+else if ("liber" === d) h += TA();
+else {
+  h += SA();
+}</code></pre><p>但是实际测试了一下并没有生效, 反而出现了奇怪的问题, 至于导出文件的模板可以直接参考<a href="#修改主题">修改主题</a>.</p><p>其实很多问题到后面反而没有解决, 最近一堆事情忙得不可开交, 也发现了默认博客的一堆局限, 有时间想重新偷个框架来慢慢改, 后续要是能把单文件打开的问题一起解决的话再好好重写一下这篇记录.</p><section class="post-references"><h2 class="references-title" id="post-references">参考文献</h2><p class="reference-item" id="ref-2">[2] <a href="https://bbs.archlinuxcn.org/viewtopic.php?pid=62419#p62419" target="_blank" rel="noopener">CryingN.wsl1安装nodejs无法运行[EB/OL].archwiki.https://bbs.archlinuxcn.org/viewtopic.php?pid=62419#p62419.2025-03-04</a></p>
+<p class="reference-item" id="ref-3">[3] <a href="https://www.cnblogs.com/goloving/p/14788900.html" target="_blank" rel="noopener">古兰精.linux服务器安装nodeJS步骤及踩坑记录（解决node -v报错cannot execute binary file: Exec format error的问题 - 在Linux中安装适用于arm64位的nodejs）以及node环境项目部署[EB/OL].博客园.https://www.cnblogs.com/goloving/p/14788900.html.2021-05-20</a></p></section>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

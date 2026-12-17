@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Crypto学习笔记] Edwards curve类题目 - CryingN的个人博客</title>
+<meta name="description" content="爱德华曲线是围绕圆心的一个类圆形, 有数学表达式: x^2+y^2=1+dx^2y^2 定义加法法则为对所在点的弧度进行相加, 设A+B=C, 由合角公式可得C点坐标: \begin{matrix} C_x = \frac{A_xB_y-A_yB_x}{1+dA_xA_yB_xB_y} \mod{p}\\ C_y =...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[Crypto学习笔记] Edwards curve类题目,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-1"><a href="#前置概念">前置概念</a></li>
+    <li class="toc-level-2"><a href="#爱德华曲线">爱德华曲线</a></li>
+    <li class="toc-level-1"><a href="#国城杯2024">国城杯2024</a></li>
+    <li class="toc-level-2"><a href="#curve">curve</a></li>
+    <li class="toc-level-3"><a href="#题目">题目</a></li>
+    <li class="toc-level-3"><a href="#解析">解析</a></li>
+    <li class="toc-level-3"><a href="#EXP">EXP</a></li>
+    <li class="toc-level-2"><a href="#section"></a></li>
+    <li class="toc-level-2"><a href="#参考文献">参考文献</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2024-12-08-edwards</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="Crypto学习笔记-Edwards-curve类题目">[Crypto学习笔记] Edwards curve类题目</h2><h1 id="前置概念">前置概念</h1><h2 id="爱德华曲线">爱德华曲线</h2><p>爱德华曲线是围绕圆心的一个类圆形, 有数学表达式:</p><div class="math-block">$$x^2+y^2=1+dx^2y^2$$</div><p>定义加法法则为对所在点的弧度进行相加, 设A+B=C, 由合角公式可得C点坐标:</p><div class="math-block">$$\begin{matrix}
+C_x = \frac{A_xB_y-A_yB_x}{1+dA_xA_yB_xB_y} \mod{p}\\
+C_y = \frac{B_xB_y-A_xA_y}{1-dA_xA_yB_xB_y} \mod{p}
+\end{matrix}$$</div><p>进一步优化可得到扭曲爱德华曲线, 数学表达式为:</p><div class="math-block">$$ax^2+y^2=1+dx^2y^2$$</div><p>加法法则稍微有一点变化, 设A+B=C, 由合角公式可得C点坐标:</p><div class="math-block">$$\begin{matrix}
+C_x = \frac{A_xB_y-A_yB_x}{1+dA_xA_yB_xB_y} \mod{p}\\
+C_y = \frac{B_xB_y-aA_xA_y}{1-dA_xA_yB_xB_y} \mod{p}
+\end{matrix}$$</div><h1 id="国城杯2024">国城杯2024</h1><h2 id="curve">curve</h2><h3 id="题目">题目</h3><pre><code>#sagemath
+from Crypto.Util.number import *
+
+def add(P, Q):
+    (x1, y1) = P
+    (x2, y2) = Q
+
+    x3 = (x1*y2 + y1*x2) * inverse(1 + d*x1*x2*y1*y2, p) % p
+    y3 = (y1*y2 - a*x1*x2) * inverse(1 - d*x1*x2*y1*y2, p) % p
+    return (x3, y3)
+
+def mul(x, P):
+    Q = (0, 1)
+    while x &gt; 0:
+        if x % 2 == 1:
+            Q = add(Q, P)
+        P = add(P, P)
+        x = x &gt;&gt; 1
+    return Q
+
+p = 64141017538026690847507665744072764126523219720088055136531450296140542176327
+a = 362
+d = 7
+e=0x10001
+
+gx=bytes_to_long(b'D0g3xGC{*****************}')
+
+PR.&lt;y&gt;=PolynomialRing(Zmod(p))
+f=(d*gx^2-1)*y^2+(1-a*gx^2)
+gy=int(f.roots()[0][0])
+
+assert (a*gx^2+gy^2)%p==(1+d*gx^2*gy^2)%p
+
+G=(gx,gy)
+
+eG = mul(e, G)
+print(eG)
+
+#eG = (34120664973166619886120801966861368419497948422807175421202190709822232354059, 11301243831592615312624457443883283529467532390028216735072818875052648928463)</code></pre><h3 id="解析">解析</h3><p>虽然曲线类题目经常弄出些奇怪的新曲线, 不过我总感觉这次的曲线加法很熟悉(实际这种熟悉感并非来自ECC, 应该是高中的三角函数, 日常被自己的感觉欺骗). 题目为一条标准的扭曲爱德华曲线,  定义了模数p与参数a, b, 点G上x长度为flag, 曲线经过一次乘法, </p><h3 id="EXP">EXP</h3><p>使用少女自用九成新<a href="https://gitee.com/cryingn/exp">EXP</a>库:</p><pre><code>from EXP import *
+
+h1, r1, s1 = 659787401883545685817457221852854226644541324571, 334878452864978819061930997065061937449464345411, 282119793273156214497433603026823910474682900640
+h2, r2, s2 = 156467414524100313878421798396433081456201599833, 584114556699509111695337565541829205336940360354, 827371522240921066790477048569787834877112159142
+c = 18947793008364154366082991046877977562448549186943043756326365751169362247521
+C = 179093209181929149953346613617854206675976823277412565868079070299728290913658
+
+p = 149328490045436942604988875802116489621328828898285420947715311349436861817490291824444921097051302371708542907256342876547658101870212721747647670430302669064864905380294108258544172347364992433926644937979367545128905469215614628012983692577094048505556341118385280805187867314256525730071844236934151633203
+q = 829396411171540475587755762866203184101195238207
+g = 87036604306839610565326489540582721363203007549199721259441400754982765368067012246281187432501490614633302696667034188357108387643921907247964850741525797183732941221335215366182266284004953589251764575162228404140768536534167491117433689878845912406615227673100755350290475167413701005196853054828541680397
+
+R = PolynomialRing(GF(q), 'x')
+x = R.gen()
+f = s2*x**2*r1 - s1*x*r2 - h2*r1 + h1*r2
+hh = f.roots()
+k = hh[1][0]
+
+pri1 = (s1 * k - h1) // r1
+pri2 = (s2 * k**2 - h2) // r2
+
+assert pri1 == pri2, '不对'
+
+print(l2b(int(pri1)))
+
+e = 44519
+
+for j in divisors(ZZ[i](C)):
+    pp, qq = map(int, j)
+    pp, qq = abs(pp), abs(qq)
+    if pp**2+qq**2 == C and is_prime(pp) and is_prime(qq):
+        p, q = pp, qq
+
+assert C == p**2+q**2, 'p, q 不符合'
+
+n = p*q
+phin = (p-1)*(q-1)
+d = pow(e,-1,phin)
+m = pow(c,d,n)
+print(l2b(m))
+
+# D0g3xGC{EZ_DSA_@nd_C0mplex_QAQ}  </code></pre><h2 id="section"></h2><h2 id="参考文献">参考文献</h2><p>[^DSA]: hengxinyan.NSSCTF Crypto系列--DSA[EB/OL].个人博客.<a target="_blank" href='https://hengxinyan.github.io/2023/08/10/Crypto%E7%B3%BB%E5%88%97--%5BDSA%5D/'>https://hengxinyan.github.io/2023/08/10/Crypto%E7%B3%BB%E5%88%97--%5BDSA%5D/</a>.2023.08.10</p><p>[^basectf]: basectf组委会.BaseCTF 2024官方Writeup合集[EB/OL].CSDN.https://j0zr0js7k7j.feishu.cn/docx/MS06dyLGRoHBfzxGPF1cz0VhnGh.2024.11.10</p><p>[^solutions]: 暑假作业写了没.x^2+y^2=n的整数解[EB/OL].知乎.<a target="_blank" href='https://zhuanlan.zhihu.com/p/668845092'>https://zhuanlan.zhihu.com/p/668845092</a>.2023.11.26</p><p>[^complex]: Wbuildings.国城杯2024[EB/OL].个人博客.<a target="_blank" href='https://wbuildings.github.io/Crypto/%E5%9B%BD%E5%9F%8E%E6%9D%AF2024/#more'>https://wbuildings.github.io/Crypto/%E5%9B%BD%E5%9F%8E%E6%9D%AF2024/#more</a>.2024.12.07</p>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

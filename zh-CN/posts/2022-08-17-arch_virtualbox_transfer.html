@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[virtualbox]arch linux增强功能布置中面临的一些问题 - CryingN的个人博客</title>
+<meta name="description" content="virtualbox是一款开源虚拟机，现已更新到7.0.6版本，但是在一些电脑上不能安装，比如我的电脑（喵了个咪），还好6.1版本依旧能用，以下是在6.1版本中面对的问题与临时解决方法。 在virtualbox的linux虚拟机中不能方便地与主机交换文件 没看懂archwiki与大佬们一笔带过的思路，尝试使用virtu...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[virtualbox]arch linux增强功能布置中面临的一些问题,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-1"><a href="#问题描述">问题描述</a></li>
+    <li class="toc-level-1"><a href="#临时解决方法">临时解决方法</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2022-08-17-arch_virtualbox_transfer</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="virtualboxarch-linux增强功能布置中面临的一些问题">[virtualbox]arch linux增强功能布置中面临的一些问题</h2><p>virtualbox是一款开源虚拟机，现已更新到7.0.6版本，但是在一些电脑上不能安装，比如我的电脑（喵了个咪），还好6.1版本依旧能用，以下是在6.1版本中面对的问题与临时解决方法。</p><h1 id="问题描述">问题描述</h1><p>在virtualbox的linux虚拟机中不能方便地与主机交换文件</p><h1 id="临时解决方法">临时解决方法</h1><p>没看懂archwiki与大佬们一笔带过的思路，尝试使用virtual-guest-utils包时竟然默认安装vmware的安装包，甲骨文用户大受震撼，不知道怎么使用arch自带增强功能。 以下为个人解决思路：</p><p><strong>布置增强功能</strong></p><p>右ctrl+f选择 <strong>设备>安装增强功能</strong> 将增强功能安装到<code>/mnt</code>目录下，这里我多创建了一个文件夹用于挂载:</p><pre><code>sudo mkdir /mnt
+sudo mount /dev/cdrom /mnt/cdrom
+cd /mnt/cdrom</code></pre><p>会被警告挂载文件仅为可读文件，无法编辑，但是问题不大，linux通用增强工具为 <strong>VBoxLinuxAdditions.run</strong> ，运行一下。</p><pre><code>sudo ./VBoxLinuxAdditions.run</code></pre><img src="/static/images/arch_virtualbox_transfer1.webp" alt=""><img src="/static/images/arch_virtualbox_transfer2.webp" alt=""><p>这个应该没有什么问题，如下勾选完以后进入虚拟机进行查看，会发现神奇的一幕：“我的mnt呢？怎么打不开了？”</p><pre><code>ls -all /</code></pre><p>通过以上命令可以发现，在一堆root属组中mnt一行被更变为vboxsf了。</p><p><strong>解决思路</strong></p><p>属主依然是最强大的root用户，那问题就好办了，先调用我们的管理员权限：</p><pre><code>sudo su</code></pre><p>在root用户下可以正常打开/mnt文件，现在以学习资料为案例，用root权限将文件复制到/home文件夹下：</p><pre><code>cp -r /mnt/学习资料 /home
+ls -all /home</code></pre><p>可以看到文件的属主与属组为root，但是如果想尝试直接进入会发现没有权限，个人感觉是因为root可访问root_cn(我的个人用户)，vboxsf，但root_cn与vboxsf互不能访问，文件是从vboxsf复制过来的，所以不能访问。 于是直接将属主与属组直接更改为root_cn：</p><pre><code>sudo chown -R root_cn:root_cn 学习资料</code></pre><p>现在可以正常打开了。</p><img src="/images/arch_virtualbox_transfer3.webp" alt=""><p>一直没好好理清楚权限管理，属主，属组等这些概念与linux关系，应用起来感觉总是在吃亏，甚至到现在也没搞懂，那么万能的sudo后面为什么不能接cd，装了增强功能后系统会出现一些变化，设置之前最好先备份一遍作个保险。</p>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

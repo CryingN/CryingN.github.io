@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh">
+        <head>
+                <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Crypto学习笔记] 梅森旋转预测类型题目 - CryingN的个人博客</title>
+<meta name="description" content="以下是MT19937的实现代码catalyst.梅森旋转算法(MT19937)及其逆向详解[EB/OL].知乎.https://zhuanlan.zhihu.com/p/599672127.2024-02-05.: 其中_int32(x)函数用于强制将数据取到32bits, MT19937类中的函数可以稍微花点时间分析...">
+<meta name="author" content="CryingN">
+<meta name="keywords" content="[Crypto学习笔记] 梅森旋转预测类型题目,密码学,CTF,Linux,Vlang,LLM">
+<meta name="robots" content="index, follow">
+<link rel="shortcut icon" href="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/main.js" defer></script>
+
+		<script>
+	window.MathJax = {
+		tex: {
+			inlineMath: [['$', '$'], ['\\(', '\\)']],
+			displayMath: [['$$', '$$'], ['\\[', '\\]']],
+			processEscapes: true
+		},
+		options: {
+			skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+		}
+	};
+</script>
+<script async src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+
+        </head>
+        <body>
+                <div class="container">
+                        <aside class="sidebar">
+	<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN" class="avatar">
+	<h2 class="name">CryingN</h2>
+	<p class="motto">早安, 晚安, 谢谢, 再见。</p>
+
+	<div class="contact-info">
+		<div class="contact-item"><span class="label">QQ    </span><span>2053401695</span></div>
+		<div class="contact-item"><span class="label">Email </span><span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></span></div>
+		<div class="contact-item"><span class="label">GitHub</span><span><a href="https://github.com/cryingn" target="_blank">CryingN</a></span></div>
+	</div>
+	<nav class="sidebar-toc">
+  <h3 class="toc-title">目录</h3>
+  <ul class="toc-list">
+    <li class="toc-level-1"><a href="#前置概念">前置概念</a></li>
+    <li class="toc-level-2"><a href="#梅森旋转">梅森旋转</a></li>
+    <li class="toc-level-3"><a href="#init">init</a></li>
+    <li class="toc-level-3"><a href="#getstate">getstate</a></li>
+    <li class="toc-level-1"><a href="#tpctf">tpctf</a></li>
+    <li class="toc-level-2"><a href="#randomized_random">randomized_random</a></li>
+    <li class="toc-level-2"><a href="#post-references">参考文献</a></li>
+  </ul>
+</nav>
+</aside>
+
+
+			<main class="main-content">
+				<nav class="blog-nav">
+                <a href="/zh-CN/index.html" class="nav-item">我的主页</a>
+                <a href="/zh-CN/posts.html" class="nav-item">文章</a>
+		<a href="/zh-CN/footprint.html" class="nav-item">足迹</a>
+                <a href="/zh-CN/friends.html" class="nav-item">友链</a>
+                <a href="/zh-CN/cv.html" class="nav-item">简历</a>
+</nav>
+
+				<!--<h1>2025-05-07-mt19337</h1>-->
+				<div class="mobile-profile-inline">
+	<div class="mp-header">
+		<img src="https://q1.qlogo.cn/g?b=qq&nk=2053401695&s=640" alt="CryingN"  class="mp-avatar">
+		<div class="mp-meta">
+			<span class="mp-name">CryingN</span>
+			<span class="mp-motto">早安，晚安，谢谢，再见。</span>
+		</div>
+		<button class="mp-contact-btn" id="contactBtn">
+			💬 联系
+		</button>
+	</div>
+	<div class="mp-dropdown" id="contactDropdown">
+                <div class="mp-dropdown-item"><span>QQ:</span>2395233099</div>
+                <div class="mp-dropdown-item"><span>Email:</span><a href="mailto:cryingnights7v@qq.com">cryingnights7v@qq.com</a></div>
+                <div class="mp-dropdown-item"><span>GitHub:</span><a href="https://github.com/cryingn" target="_blank">cryingn</a></div>
+	</div>
+</div>
+
+
+				<article class="post-content">
+                        		<p><!-- post.html --></p><h2 id="Crypto学习笔记-梅森旋转预测类型题目">[Crypto学习笔记] 梅森旋转预测类型题目</h2><h1 id="前置概念">前置概念</h1><h2 id="梅森旋转">梅森旋转</h2><p>以下是MT19937的实现代码<sup class="cite-ref"><a href="#ref-1">[1]</a></sup>:</p><pre><code>def _int32(x):
+    return int(0xFFFFFFFF &amp; x)
+class MT19937:
+    def __init__(self, seed):
+        self.mt = [0] * 624
+        self.mt[0] = seed
+        self.mti = 0
+        for i in range(1, 624):
+            self.mt[i] = _int32(1812433253 * (self.mt[i - 1] ^ self.mt[i - 1] &gt;&gt; 30) + i)
+    def twist(self):
+        for i in range(0, 624):
+            y = _int32((self.mt[i] &amp; 0x80000000) + (self.mt[(i + 1) % 624] &amp; 0x7fffffff))
+            self.mt[i] = (y &gt;&gt; 1) ^ self.mt[(i + 397) % 624]
+            if y % 2 != 0:
+                self.mt[i] = self.mt[i] ^ 0x9908b0df
+    def getstate(self):
+        if self.mti == 0:
+            self.twist()
+        y = self.mt[self.mti]
+        y = y ^ y &gt;&gt; 11
+        y = y ^ y &lt;&lt; 7 &amp; 2636928640
+        y = y ^ y &lt;&lt; 15 &amp; 4022730752
+        y = y ^ y &gt;&gt; 18
+        self.mti = (self.mti + 1) % 624
+        return _int32(y)</code></pre><p>其中<code>_int32(x)</code>函数用于强制将数据取到32bits, MT19937类中的函数可以稍微花点时间分析一下.</p><h3 id="init">init</h3><p>初始函数<code>__init__()</code>中, 初始化624个32bits的随机数储存在mt列表中, 其中初始种子往后具有<code>(1812433253 * (self.mt[i - 1] ^ self.mt[i - 1] &gt;&gt; 30) + i) % 2^32</code>的随机关系, 置初始的mt列表指针<code>mti=0</code>.</p><h3 id="getstate">getstate</h3><p>生成32位的随机数y, 如果指针走完mt列表的一轮, 则调用<code>twist()</code>旋转mt列表, mti指针</p><p>如果能获得连续的624个32bits数据(或者说需要获取19968bits数据), 就可以获取算法的所有状态<sup class="cite-ref"><a href="#ref-2">[2]</a></sup>.</p><h1 id="tpctf">tpctf</h1><h2 id="randomized_random">randomized_random</h2><section class="post-references"><h2 class="references-title" id="post-references">参考文献</h2><p class="reference-item" id="ref-1">[1] <a href="https://zhuanlan.zhihu.com/p/599672127" target="_blank" rel="noopener">catalyst.梅森旋转算法(MT19937)及其逆向详解[EB/OL].知乎.https://zhuanlan.zhihu.com/p/599672127.2024-02-05.</a></p>
+<p class="reference-item" id="ref-2">[2] <a href="https://huangx607087.online/2021/07/10/Explore-MT19937/#0x03-%E7%BB%99%E5%87%BA%E4%BB%BB%E6%84%8F19937%E4%B8%AAbit-upd-2025-01-22" target="_blank" rel="noopener">huangx607087.huangx607087对PRNG-MT19937的深一步学习[EB/OL].个人博客.https://huangx607087.online/2021/07/10/Explore-MT19937/#0x03-%E7%BB%99%E5%87%BA%E4%BB%BB%E6%84%8F19937%E4%B8%AAbit-upd-2025-01-22.2021-07-10.</a></p></section>
+				</article>
+			</main>
+                </div>
+        </body>
+</html>

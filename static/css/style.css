@@ -1,0 +1,523 @@
+:root {
+	--bg-color: #f8f9fa;
+	--sidebar-bg: #ffffff;
+	--text-color: #2b2b2b;
+	--text-muted: #6c757d;
+	--accent-color: #343a40;
+	--border-color: #e9ecef;
+	--code-bg: #f1f3f5;
+	--code-color: #d63384;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	background-color: var(--bg-color);
+	color: var(--text-color);
+	line-height: 1.6;
+	display: flex;
+	min-height: 100vh;
+}
+
+.container {
+	display: flex;
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+/* ==== 桌面端布局 ==== */
+
+.sidebar {
+	width: 300px;
+	background-color: var(--sidebar-bg);
+	border-right: 1px solid var(--border-color);
+	padding: 3rem 2rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	position: fixed;
+	height: 100vh;
+	overflow-y: auto;
+}
+
+.avatar {
+	width: 140px;
+	height: 140px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 3px solid var(--border-color);
+	margin-bottom: 1.5rem;
+}
+
+.name {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--accent-color);
+	margin-bottom: 0.5rem;
+}
+
+.motto {
+	font-size: 0.9rem;
+	color: var(--text-muted);
+	text-align: center;
+	margin-bottom: 2rem;
+	font-style: italic;
+}
+
+.contact-info {
+	width: 100%;
+	border-top: 1px solid var(--border-color);
+	padding-top: 1.5rem;
+}
+
+.contact-item {
+	display: flex;
+	align-items: center;
+	font-size: 0.9rem;
+	margin-bottom: 0.8rem;
+}
+
+.contact-item span.label {
+	font-weight: 600;
+	width: 70px;
+	color: var(--text-muted);
+}
+
+.contact-item a { color: var(--text-color); text-decoration: none; }
+.contact-item a:hover { text-decoration: underline; }
+
+/* 主内容区 */
+.main-content {
+	margin-left: 300px;
+	flex: 1;
+	padding: 3rem 4rem;
+	background-color: #ffffff;
+	min-height: 100vh;
+}
+
+/* ==== 移动端布局 ==== */
+.mobile-profile-inline {
+	display: none;
+}
+
+/* 基础文本与卡片 */
+h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--accent-color); }
+h2 { font-size: 1.4rem; font-weight: 600; margin-top: 2.5rem; margin-bottom: 1rem; color: var(--accent-color); border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem; }
+p { margin-bottom: 1.2rem; color: #333; font-size: 1.05rem; }
+ul { margin-bottom: 1.5rem; padding-left: 1.2rem; }
+li { margin-bottom: 0.6rem; font-size: 1.05rem; }
+hr { border: 0; border-top: 1px solid var(--border-color); margin: 2.5rem 0; }
+code { background-color: var(--code-bg); color: var(--code-color); padding: 0.2rem 0.4rem; border-radius: 4px; font-family: monospace; }
+.github-cards { display: flex; gap: 1rem; justify-content: space-between; margin-top: 1.5rem; flex-wrap: wrap; }
+.github-cards img { max-width: 100%; height: auto; flex: 1; min-width: 280px; }
+
+/* ==== 宽度小于 768px 时触发 ==== */
+
+@media (max-width: 768px) {
+	/* 1. 直接彻底隐藏左侧边栏 */
+	.sidebar {
+		display: none;
+	}
+
+	/* 2. 主内容区不再留出左边距 */
+	.main-content {
+		margin-left: 0;
+		padding: 2.5rem 1.5rem;
+	}
+
+	/* 3. 显现主内容区顶部的“移动端专属轻量信息行” */
+	.mobile-profile-inline {
+		display: flex;
+		flex-direction: column;
+		background-color: var(--bg-color);
+		border: 1px solid var(--border-color);
+		border-radius: 8px;
+		padding: 1rem;
+		margin-top: -0.5rem;
+		margin-bottom: 1.5rem;
+	}
+
+	/* 信息行的头部：头像、名字、签名、联系按钮 */
+	.mp-header {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		position: relative;
+	}
+
+	.mp-avatar {
+		width: 45px;
+		height: 45px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 1px solid var(--border-color);
+	}
+
+	.mp-meta {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.mp-name {
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--accent-color);
+	}
+
+	.mp-motto {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		font-style: italic;
+	}
+
+	/* “联系我”的小图标/按钮 */
+	.mp-contact-btn {
+		background: none;
+		border: 1px solid var(--text-muted);
+		color: var(--text-color);
+		padding: 0.3rem 0.6rem;
+		border-radius: 20px;
+		font-size: 0.75rem;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		transition: all 0.2s ease;
+	}
+	.mp-contact-btn:hover {
+		background-color: var(--accent-color);
+		color: #fff;
+	}
+
+	/* 点击后下拉列出的联系方式列表（默认隐藏） */
+	.mp-dropdown {
+		display: none; /* 默认隐藏 */
+		border-top: 1px dashed var(--border-color);
+		margin-top: 0.8rem;
+		padding-top: 0.8rem;
+		/* 核心修改：改为 flex 纵向布局 */
+		display: none; 
+		flex-direction: column; 
+		gap: 0.4rem; /* 每一行之间的上下间距 */
+	}
+
+	/* 当点击激活时，通过 JS 切换为 flex 从而显示出来 */
+	.mp-dropdown.show {
+		display: flex;
+	}
+
+	.mp-dropdown-item {
+		font-size: 0.85rem;
+		color: var(--text-color);
+		text-align: left; /* 确保左对齐 */
+		display: flex;
+		align-items: center;
+	}
+
+	.mp-dropdown-item span {
+		font-weight: 600;
+		color: var(--text-muted);
+		width: 60px;
+		display: inline-block;
+	}
+
+	.mp-dropdown-item a { color: var(--text-color); text-decoration: none; }
+
+	.github-cards {
+		flex-direction: column;
+	}
+}
+
+/* ==== 导航栏样式（学术极简风）===== */
+.blog-nav {
+    display: flex;
+    gap: 2rem;               /* 导航项之间的间距 */
+    margin-bottom: 2rem;     /* 距离下方大标题的间距 */
+    border-bottom: 1px solid var(--border-color); /* 淡淡的分割线 */
+    padding-bottom: 0.8rem;
+}
+
+.nav-item {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s ease, border-bottom 0.2s ease;
+    padding: 0.2rem 0;
+    position: relative;
+}
+
+/* 鼠标悬停以及当前激活状态的效果 */
+.nav-item:hover,
+.nav-item.active {
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+/* 鼠标悬停时下方出现一条精致的黑线（学术风标配交互） */
+.nav-item::after {
+    content: '';
+    position: absolute;
+    bottom: -0.85rem; /* 刚好压在 border-bottom 分割线上 */
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--accent-color);
+    transition: width 0.2s ease;
+}
+
+.nav-item:hover::after,
+.nav-item.active::after {
+    width: 100%;
+}
+
+/* ===== 窄屏幕适配 ===== */
+@media (max-width: 768px) {
+    .blog-nav {
+        gap: 0;
+        justify-content: space-between; /* 手机端让各模块平分空间，更好点击 */
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.6rem;
+    }
+
+    .nav-item {
+        font-size: 0.95rem;
+        flex: 1;
+        text-align: center; /* 居中对齐 */
+    }
+
+    .nav-item::after {
+        bottom: -0.65rem;
+    }
+}
+
+/* ===== 补丁：防溢出 + 代码块 + 公式 + 缺失元素 ===== */
+.container,
+.main-content { min-width: 0; }
+
+.main-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.main-content a {
+  color: #2563eb;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+.main-content a:hover { border-bottom-color: #2563eb; }
+
+.main-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+  background: #f6f8fa;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.main-content pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.math-block {
+  overflow-x: auto;
+  padding: 0.5rem 0;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: var(--accent-color);
+}
+h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #495057;
+}
+
+blockquote {
+  margin: 1.2rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent-color);
+  background: var(--bg-color);
+  color: var(--text-muted);
+  border-radius: 0 6px 6px 0;
+}
+blockquote p:last-child { margin-bottom: 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: 0.95rem;
+}
+th, td {
+  border: 1px solid var(--border-color);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+th { background: var(--bg-color); font-weight: 600; }
+tr:nth-child(even) td { background: #fafbfc; }
+
+p { line-height: 1.8; }
+
+.sidebar {
+  background-color: #fcfcfd;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03);
+}
+.avatar { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+.contact-item {
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+.contact-item:hover { background: var(--bg-color); }
+
+.post-content img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+	margin: 1.2rem auto;
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== 侧边栏文章目录 ===== */
+.sidebar-toc {
+	width: 100%;
+	margin-top: 1.5rem;
+	padding-top: 1.1rem;
+	border-top: 1px solid var(--border-color);
+}
+
+/* 标题：小号字 + 细线，弱化为辅助信息 */
+.toc-title {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin: 0 0 0.55rem;
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	color: var(--text-muted);
+}
+.toc-title::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: var(--border-color);
+}
+
+.toc-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.toc-list li { margin: 0; }
+
+/* 每一条：圆角胶囊，悬停时浅灰底 */
+.toc-list a {
+	display: block;
+	padding: 0.28rem 0.55rem;
+	border-radius: 6px;
+	font-size: 0.82rem;
+	line-height: 1.45;
+	color: var(--text-muted);
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+.toc-list a:hover {
+	background-color: var(--bg-color);
+	color: var(--accent-color);
+}
+
+/* 层级：一级加重，二三级缩进弱化 */
+.toc-level-1 > a {
+	color: #495057;
+	font-weight: 600;
+}
+.toc-level-1:not(:first-child) { margin-top: 0.35rem; }
+
+.toc-level-2 > a { padding-left: 1.15rem; }
+
+.toc-level-3 > a {
+	padding-left: 1.8rem;
+	font-size: 0.78rem;
+}
+
+/* 三级标题前加一个小圆点，层级更清楚 */
+.toc-level-3 > a::before {
+	content: "·";
+	margin-right: 0.35rem;
+	color: var(--text-muted);
+}
+
+.sidebar-toc {
+	max-height: 45vh;
+	overflow-y: auto;
+	padding-right: 0.25rem;
+}
+
+/* ===== 引用角标 ===== */
+sup.cite-ref a {
+	color: #2563eb;
+	text-decoration: none;
+	font-size: 0.75em;
+}
+sup.cite-ref a:hover { text-decoration: underline; }
+
+/* ===== 文末参考文献 ===== */
+.post-references {
+	margin-top: 3rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border-color);
+}
+.main-content .references-title {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--text-muted);
+	border: none;
+	margin: 0 0 0.6rem;
+	padding: 0;
+}
+.main-content .reference-item {
+	font-size: 0.8rem;
+	color: var(--text-muted);
+	line-height: 1.6;
+	margin: 0 0 0.35rem;
+}
+.main-content .reference-item a {
+	color: var(--text-muted);
+	border-bottom: 1px dotted currentColor;
+}
+.main-content .reference-item a:hover { color: #2563eb; }
+.reference-item:target { background: #fffbe6; }
+
+html { scroll-behavior: smooth; }
+h1, h2, h3, h4, h5 { scroll-margin-top: 1.5rem; }
+
